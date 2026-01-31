@@ -7,12 +7,24 @@ function isFrameOrAutoLayout(node) {
   return node && ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(node.type);
 }
 
+// Helper: Map node type to category label
+function getNodeTypeCategory(nodeType) {
+  if (['COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(nodeType)) {
+    return 'Componente';
+  }
+  if (nodeType === 'FRAME') {
+    return 'Frame';
+  }
+  return nodeType || 'Elemento';
+}
+
 // Helper: Create gapInfo object with default values
 function createGapInfo(node) {
   return {
     nodeId: node.id,
     nodeName: node.name,
     nodeType: node.type,
+    nodeTypeCategory: getNodeTypeCategory(node.type),
     hasAutoLayout: true,
     layoutMode: node.layoutMode,
     itemSpacing: node.itemSpacing,
@@ -110,7 +122,9 @@ async function getGapInfo(node) {
       nodeId: node.id,
       nodeName: node.name,
       nodeType: node.type,
+      nodeTypeCategory: getNodeTypeCategory(node.type),
       hasAutoLayout: false,
+      layoutMode: node.layoutMode,
       itemSpacing: null,
       itemSpacingToken: null,
       itemSpacingTokenValue: null,
@@ -416,6 +430,13 @@ async function scanSelection() {
 
   // Check for AutoLayout requirement
   if (gapInfo.error) {
+    if (gapInfo.hasAutoLayout === false) {
+      const nodeCategory = gapInfo.nodeTypeCategory || getNodeTypeCategory(gapInfo.nodeType);
+      return {
+        success: false,
+        message: `El elemento seleccionado (${nodeCategory}) no tiene AutoLayout habilitado`
+      };
+    }
     return {
       success: false,
       message: gapInfo.error

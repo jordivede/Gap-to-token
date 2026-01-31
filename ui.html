@@ -1559,6 +1559,30 @@
       return String(value);
     }
 
+    function getNodeTypeCategory(nodeType) {
+      if (nodeType === 'FRAME') return 'Frame';
+      if (nodeType === 'COMPONENT' || nodeType === 'COMPONENT_SET' || nodeType === 'INSTANCE') return 'Componente';
+      return nodeType || 'Elemento';
+    }
+
+    function getLayoutModeLabel(layoutMode) {
+      if (!layoutMode || layoutMode === 'NONE') return null;
+      if (layoutMode === 'HORIZONTAL') return 'Horizontal';
+      if (layoutMode === 'VERTICAL') return 'Vertical';
+      return layoutMode;
+    }
+
+    function getSelectionSummary(gapInfo) {
+      const typeCategory = getNodeTypeCategory(gapInfo.nodeTypeCategory || gapInfo.nodeType);
+      const layoutModeLabel = getLayoutModeLabel(gapInfo.layoutMode);
+      if (gapInfo.hasAutoLayout) {
+        return layoutModeLabel
+          ? `${typeCategory} · AutoLayout · ${layoutModeLabel}`
+          : `${typeCategory} · AutoLayout`;
+      }
+      return `${typeCategory} · Sin AutoLayout`;
+    }
+
     function createGapItem(label, value, gapType, tokenName, tokenValue, tokenFullPath) {
       if (value === null || value === undefined) return '';
 
@@ -1803,6 +1827,10 @@
         return;
       }
 
+      const typeCategory = getNodeTypeCategory(gapInfo.nodeTypeCategory || gapInfo.nodeType);
+      const layoutModeLabel = getLayoutModeLabel(gapInfo.layoutMode);
+      const selectionSummary = getSelectionSummary(gapInfo);
+
       let html = `
         <div class="section">
           <div class="info-card">
@@ -1810,12 +1838,13 @@
               <div>
                 <div class="info-title">${gapInfo.nodeName}</div>
                 <div class="info-subtitle">ID: ${gapInfo.nodeId}</div>
+                <div class="info-subtitle">Selección: ${selectionSummary}</div>
               </div>
               <div class="info-tags">
-                <span class="badge badge-tag">${gapInfo.nodeType}</span>
-                ${gapInfo.layoutMode ? `<span class="badge badge-outline">${gapInfo.layoutMode}</span>` : ''}
+                <span class="badge badge-tag">${typeCategory}</span>
+                ${layoutModeLabel ? `<span class="badge badge-outline">${layoutModeLabel}</span>` : ''}
                 <span class="badge ${gapInfo.hasAutoLayout ? 'badge-success' : 'badge-warning'}">
-                  ${gapInfo.hasAutoLayout ? 'AutoLayout activo' : 'Sin AutoLayout'}
+                  ${gapInfo.hasAutoLayout ? 'AutoLayout' : 'Sin AutoLayout'}
                 </span>
               </div>
             </div>
